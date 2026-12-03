@@ -4,7 +4,7 @@
 
 ### Zero-Shot Autonomous Driving Scene Understanding with Vision Language Models
 
-**A multi-modal perception system that leverages pre-trained Vision Language Models to analyze driving scenes using Camera and LiDAR data, with zero training, zero annotations, and zero fine-tuning.**
+**A multi-modal perception system that uses a pre-trained Vision Language Model to analyze driving scenes from camera and LiDAR data, with no training, annotation or fine-tuning. Chapter 8 of the thesis evaluates it on ten KITTI frames; the answers and scores are in [`results/ch8`](results/ch8).**
 
 ---
 
@@ -37,7 +37,9 @@ LiDAR point clouds projected onto camera images as depth-colored overlays. The V
 
 ---
 
-##  Detailed Results
+##  Example outputs
+
+The examples in this section were produced by an earlier version of the code and show single answers. They are not the evaluation; for that, see [`results/ch8`](results/ch8).
 
 ### Scene Analysis: RGB Input
 
@@ -57,7 +59,7 @@ The VLM receives a raw driving image and produces structured perception output: 
 
 ### Scene Analysis: Camera + LiDAR Fusion
 
-Three-panel view: Front Camera (RGB) | RGB + LiDAR Depth Overlay | VLM Analysis. Depth colors encode distance, where blue is close (0-10m), green is mid-range (10-25m), and red is far (25-50m). The VLM leverages these depth cues for distance-aware hazard assessment.
+Three-panel view: Front Camera (RGB) | RGB + LiDAR Depth Overlay | VLM Analysis. Depth colors encode distance, where blue is close (0-10m), green is mid-range (10-25m), and red is far (25-50m). The prompts explain these colours to the model. Whether the model actually uses them is tested in Chapter 8 of the thesis: on ten KITTI frames it did not (see [`results/ch8`](results/ch8)).
 
 <div align="center">
 <img src="outputs/examples/showcase_lidar_fusion_1.png" alt="LiDAR Fusion 1" width="950"/>
@@ -119,9 +121,9 @@ Traditional ADAS perception pipelines require thousands of annotated images, wee
 
 - **Multi-Prompt Pipeline.** Four specialized modes: full analysis, hazard-only, depth-aware, and object counting.
 
-- **4-bit Quantization.** Runs on consumer GPUs (RTX 2070, 8GB VRAM) using NF4 quantization via bitsandbytes.
+- **4-bit Quantization.** NF4 quantization via bitsandbytes; the loaded model takes 4.3 GB of GPU memory on a T4, and generation needs somewhat more.
 
-- **Production-Grade CI/CD.** Webhook-triggered Jenkins pipeline with automated testing and Docker Hub publishing. See the [CI/CD section](#cicd-pipeline) below.
+- **CI/CD.** Webhook-triggered Jenkins pipeline with automated testing and Docker Hub publishing. See the [CI/CD section](#cicd-pipeline) below.
 
 ---
 
@@ -223,7 +225,7 @@ colour bar, so the model sees only the scene and the points.
 
 | Model | VRAM | Speed | Quality | Notes |
 |:---|:---:|:---:|:---:|:---|
-| **LLaVA-1.6-Mistral-7B** (4-bit) | 5-6 GB | Moderate | High | **Default.** Open access, no login |
+| **LLaVA-1.6-Mistral-7B** (4-bit) | 4.3 GB after loading (T4) | Moderate | High | **Default.** Open access, no login |
 | PaliGemma-3B (4-bit) | 3-4 GB | Fast | Good | GATED, requires HuggingFace login |
 
 > **Note on the `--model` flag:** the default, `llava-1.6-mistral-7b`, loads LLaVA v1.6-Mistral-7B. The older value `llava-1.5-7b` loads the same model and is kept so that existing commands keep working.
@@ -245,7 +247,7 @@ python run_demo.py --model paligemma-3b --num_scenes 5
 
 ## Reproducing the Chapter 8 evaluation
 
-Every number in Chapter 8 of the thesis comes from this procedure, on KITTI training frames 000000 to 000019.
+Every number in Chapter 8 of the thesis comes from this procedure. The run was planned for KITTI training frames 000000 to 000019 and stopped after frame 000009 because of compute time; the thesis reports those ten frames, and their answers, judging sheet and scores are in [`results/ch8`](results/ch8).
 The easiest way is the Colab notebook [`notebooks/ch8_evaluation.ipynb`](notebooks/ch8_evaluation.ipynb). From a
 shell with a GPU and the data in place:
 
@@ -264,8 +266,9 @@ python evaluate_ch8.py score               # counts from the filled judging shee
 | `depth_aware_rgb` | Depth-Aware | camera image, no overlay (control) |
 
 - **SOC (Structured Output Compliance)** is counted by the code: answers that pass `check_format`, per condition.
-- **HIA (Hazard Identification Accuracy)** and **proximity-correct ranking** are judged by a person on the
-  judging sheet, using the KITTI labels (class, distance, side) and the images. The rules are in
+- **HIA (Hazard Identification Accuracy)** and **proximity-correct ranking** are judged on the judging sheet,
+  using the KITTI labels (class, distance, side) and the images. For the thesis, the judgements were drafted
+  with an AI assistant and checked by the author. The rules are in
   `JUDGING_RULES` in [`src/evaluation.py`](src/evaluation.py) and are printed by the `sheet` step.
 - **DAG (Depth-Awareness Gain)** compares proximity-correct ranking between `depth_aware_overlay` and
   `full_analysis_rgb`, frame by frame. The control `depth_aware_rgb` uses the same prompt without the overlay,
@@ -432,7 +435,7 @@ A few decisions that may matter:
 | **LiDAR Projection** | 3D to 2D via P2 × R0_rect × Tr_velo_to_cam |
 | **Depth Encoding** | Three colours by range from the LiDAR: blue (0-10 m), green (10-25 m), red (25-50 m); points beyond 50 m dropped |
 | **BEV Resolution** | 40m × 40m at 0.1m per pixel |
-| **Quantization** | 4-bit NF4 (14GB model to 5GB VRAM) |
+| **Quantization** | 4-bit NF4 (about 14 GB to 4.3 GB once loaded) |
 | **Dataset** | KITTI: RGB 1242×375, Velodyne 64-beam, about 120K pts/frame |
 | **Inference** | Zero-shot, no training, no annotations |
 

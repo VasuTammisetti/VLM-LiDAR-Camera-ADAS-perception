@@ -1,0 +1,68 @@
+{
+  "started_utc": "2026-12-03T14:02:44+00:00",
+  "model": "llava-hf/llava-v1.6-mistral-7b-hf",
+  "quantisation": "4-bit NF4 (bitsandbytes)",
+  "decoding": {
+    "first_try": "greedy (do_sample=False)",
+    "retry_if_format_fails": "sampling, temperature 0.1, seed 0",
+    "max_new_tokens": {
+      "hazard_only": 256,
+      "full_analysis": 512,
+      "depth_aware": 512,
+      "object_count": 768
+    }
+  },
+  "frames": [
+    "000000",
+    "000001",
+    "000002",
+    "000003",
+    "000004",
+    "000005",
+    "000006",
+    "000007",
+    "000008",
+    "000009",
+    "000010",
+    "000011",
+    "000012",
+    "000013",
+    "000014",
+    "000015",
+    "000016",
+    "000017",
+    "000018",
+    "000019"
+  ],
+  "conditions": [
+    [
+      "full_analysis_rgb",
+      "full_analysis",
+      "rgb"
+    ],
+    [
+      "hazard_only_rgb",
+      "hazard_only",
+      "rgb"
+    ],
+    [
+      "object_count_rgb",
+      "object_count",
+      "rgb"
+    ],
+    [
+      "depth_aware_overlay",
+      "depth_aware",
+      "overlay"
+    ],
+    [
+      "depth_aware_rgb",
+      "depth_aware",
+      "rgb"
+    ]
+  ],
+  "torch": "2.14.1+cu130",
+  "transformers": "5.23.0",
+  "python": "3.13.16",
+  "gpu": "Tesla T4"
+}

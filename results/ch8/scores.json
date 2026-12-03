@@ -1,0 +1,46 @@
+{
+  "hia": {
+    "full_analysis_rgb": [
+      2,
+      10
+    ],
+    "hazard_only_rgb": [
+      0,
+      10
+    ],
+    "depth_aware_overlay": [
+      2,
+      10
+    ],
+    "depth_aware_rgb": [
+      2,
+      10
+    ]
+  },
+  "proximity": {
+    "full_analysis_rgb": [
+      0,
+      10
+    ],
+    "depth_aware_overlay": [
+      1,
+      10
+    ],
+    "depth_aware_rgb": [
+      1,
+      10
+    ]
+  },
+  "dag_overlay_vs_full_rgb": {
+    "frames": 10,
+    "improved": 1,
+    "got_worse": 0,
+    "gain": 1
+  },
+  "overlay_vs_same_prompt_rgb": {
+    "frames": 10,
+    "improved": 0,
+    "got_worse": 0,
+    "gain": 0
+  }
+}
