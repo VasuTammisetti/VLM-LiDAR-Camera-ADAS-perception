@@ -68,3 +68,58 @@ class TestProjection:
         u, v, d = project_lidar_to_image(points, P2, R0, Tr, 100, 100)
         assert len(d) == 1
         assert d[0] == 5.0
+
+class TestDepthOverlay:
+    def test_zone_colours(self):
+        from src.visualization import DEPTH_ZONES, zone_colours
+        cols = zone_colours([5.0, 15.0, 40.0, 50.0])
+        assert tuple(cols[0]) == DEPTH_ZONES[0][3]   # blue, 0-10 m
+        assert tuple(cols[1]) == DEPTH_ZONES[1][3]   # green, 10-25 m
+        assert tuple(cols[2]) == DEPTH_ZONES[2][3]   # red, 25-50 m
+        assert tuple(cols[3]) == DEPTH_ZONES[2][3]   # 50 m is still red
+
+    def test_points_beyond_50m_are_dropped(self):
+        from src.visualization import lidar_range_points
+        # identity "calibration": camera looks along +z of the point coordinates
+        P2 = np.hstack([np.eye(3), np.zeros((3, 1))])
+        points = np.array([[0.0, 0.0, 30.0], [0.0, 0.0, 60.0], [0.0, 0.0, -5.0]])
+        u, v, rng = lidar_range_points(points, P2, np.eye(4), np.eye(4), 10, 10)
+        assert list(rng) == [30.0]
+
+    def test_range_is_euclidean(self):
+        from src.visualization import lidar_range_points
+        P2 = np.hstack([np.eye(3), np.zeros((3, 1))])
+        u, v, rng = lidar_range_points(np.array([[3.0, 0.0, 4.0]]), P2, np.eye(4), np.eye(4), 10, 10)
+        assert rng[0] == pytest.approx(5.0)
+
+    def test_overlay_keeps_image_size(self):
+        from PIL import Image
+        from src.visualization import create_lidar_overlay
+        tmp = tempfile.mkdtemp()
+        img_path = os.path.join(tmp, "img.png")
+        Image.new("RGB", (64, 32), (128, 128, 128)).save(img_path)
+        velo_path = os.path.join(tmp, "velo.bin")
+        np.array([[1, 1, 8, 0], [0, 0, 20, 0], [2, 1, 30, 0]], dtype=np.float32).tofile(velo_path)
+        calib_path = os.path.join(tmp, "calib.txt")
+        with open(calib_path, "w") as f:
+            f.write("P2: 1 0 32 0 0 1 16 0 0 0 1 0\n")
+            f.write("R0_rect: 1 0 0 0 1 0 0 0 1\n")
+            f.write("Tr_velo_to_cam: 1 0 0 0 0 1 0 0 0 0 1 0\n")
+        out = create_lidar_overlay(img_path, velo_path, calib_path, save_path=os.path.join(tmp, "o.png"))
+        assert out.size == (64, 32)
+        arr = np.array(out)
+        assert (arr != 128).any()  # some points were drawn
+        assert os.path.exists(os.path.join(tmp, "o.png"))
+
+
+class TestBev:
+    def test_forward_points_land_in_front_of_ego(self):
+        from src.visualization import create_bev
+        path = os.path.join(tempfile.gettempdir(), "test_bev.bin")
+        np.array([[10.0, 0.0, 0.0, 0.0]], dtype=np.float32).tofile(path)   # 10 m straight ahead
+        bev = create_bev(path)
+        rows, cols = np.nonzero(bev)
+        assert len(rows) == 1
+        assert cols[0] == bev.shape[1] // 2                   # centred laterally
+        assert rows[0] == bev.shape[0] - 1 - 100              # 10 m / 0.1 m above the bottom row
+        os.remove(path)

@@ -14,16 +14,19 @@ DATA_PATHS = {
         "images": os.path.join(COLAB_BASE, "data_object_image_2/training"),
         "velodyne": os.path.join(COLAB_BASE, "data_object_velodyne/training"),
         "calib": os.path.join(COLAB_BASE, "data_object_calib/training"),
+        "labels": "/content/kitti_labels/training/label_2",
     },
     "local": {
         "images": "data/image_2",
         "velodyne": "data/velodyne",
         "calib": "data/calib",
+        "labels": "data/label_2",
     },
     "docker": {
         "images": "/app/data/image_2",
         "velodyne": "/app/data/velodyne",
         "calib": "/app/data/calib",
+        "labels": "/app/data/label_2",
     },
 }
 
@@ -32,10 +35,11 @@ SAMPLE_DIR = "data/sample_scenes"
 
 # Model configs optimized for different GPUs
 MODEL_CONFIGS = {
-    "llava-1.5-7b": {
+    "llava-1.6-mistral-7b": {
         "model_id": "llava-hf/llava-v1.6-mistral-7b-hf",
         "min_vram_gb": 6,
-        "description": "Default. Open access, handles structured ADAS prompts.",
+        "description": "Default. Open access, handles structured ADAS prompts. "
+                       "The old name 'llava-1.5-7b' still loads this model.",
     },
     "paligemma-3b": {
         "model_id": "google/paligemma-3b-mix-448",
@@ -74,6 +78,7 @@ def get_paths(env=None):
                 "images": SAMPLE_DIR,
                 "velodyne": "data/velodyne",   # only used if present
                 "calib": "data/calib",         # only used if present
+                "labels": "data/label_2",      # only used if present
             }
 
     print(f"Environment: {env}")
