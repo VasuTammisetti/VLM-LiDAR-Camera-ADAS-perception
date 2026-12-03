@@ -2,7 +2,7 @@
 Main demo script — run VLM-based ADAS scene analysis.
 Usage:
     python run_demo.py                          # uses first 5 images
-    python run_demo.py --model llava-1.5-7b     # use LLaVA instead
+    python run_demo.py --model paligemma-3b     # use PaliGemma instead (gated)
     python run_demo.py --env local              # local data paths
     python run_demo.py --num_scenes 10          # analyze 10 scenes
 """
@@ -90,7 +90,8 @@ def main(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="VLM-ADAS Scene Understanding")
-    parser.add_argument("--model", default="paligemma-3b", choices=["paligemma-3b", "llava-1.5-7b"])
+    parser.add_argument("--model", default="llava-1.6-mistral-7b",
+                        choices=["llava-1.6-mistral-7b", "llava-1.5-7b", "paligemma-3b"])
     parser.add_argument("--env", default=None, help="colab, local, or docker")
     parser.add_argument("--num_scenes", type=int, default=5)
     args = parser.parse_args()

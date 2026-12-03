@@ -30,6 +30,11 @@ LiDAR point clouds projected onto camera images as depth-colored overlays. The V
 <img src="outputs/examples/vlm_adas_lidar_demo.gif" alt="VLM LiDAR Demo" width="900"/>
 </div>
 
+> The GIFs and showcase images on this page were made with an earlier version of the code, which drew the
+> LiDAR overlay with a continuous colour map and used shorter prompts. The current code draws the overlay in
+> the three colours that the prompts describe and uses the prompts of Chapter 8 of the thesis (see
+> [Prompt Engineering](#prompt-engineering) and [Reproducing the Chapter 8 evaluation](#reproducing-the-chapter-8-evaluation)).
+
 ---
 
 ##  Detailed Results
@@ -167,13 +172,16 @@ docker compose run lint           # Code linting
 ```
 VLM-LiDAR-Camera-ADAS-perception/
 ├── notebooks/
-│   └── vlm_adas_demo.ipynb    # Colab walkthrough
+│   ├── vlm_adas_demo.ipynb    # Colab walkthrough
+│   └── ch8_evaluation.ipynb   # Colab notebook that produces the Chapter 8 numbers
 ├── src/
 │   ├── config.py              # Environment-aware data paths (with sample fallback)
 │   ├── model_loader.py        # VLM loading with 4-bit quantization
-│   ├── scene_analyzer.py      # ADAS prompt templates + inference
-│   └── visualization.py       # LiDAR projection, BEV, result display
-├── tests/                     # 11 unit tests (GPU-free)
+│   ├── scene_analyzer.py      # Preamble, four prompt modes, format checks, inference with one retry
+│   ├── visualization.py       # LiDAR projection, three-colour depth overlay, BEV, result display
+│   └── evaluation.py          # Chapter 8 evaluation: run, SOC counts, judging sheet, scoring
+├── evaluate_ch8.py            # CLI for the Chapter 8 evaluation (run / sheet / score)
+├── tests/                     # GPU-free unit tests
 ├── docker/                    # GPU + CI Dockerfiles
 ├── outputs/examples/          # Demo GIFs and showcase images
 ├── data/sample_scenes/        # Bundled sample KITTI frames
@@ -189,12 +197,25 @@ VLM-LiDAR-Camera-ADAS-perception/
 
 Transforming a general-purpose VLM into an ADAS perception system through prompt design:
 
-| Mode | Purpose | Example Output |
-|:---|:---|:---|
-| `full_analysis` | Complete scene breakdown | Scene context + objects + hazards + recommendation |
-| `hazard_only` | Risk-focused detection | Hazard type, location, severity, action |
-| `depth_aware` | Distance estimation via LiDAR overlay | Proximity-based hazard priority |
-| `object_count` | Exhaustive enumeration | Object type, position, distance, motion state |
+Every prompt starts with the same system preamble, which sets the role, asks for the structured format only,
+and explains the overlay colours. One of four task prompts follows. The full text of all of them is in
+[`src/scene_analyzer.py`](src/scene_analyzer.py), and it is the text printed in Section 8.3 of the thesis.
+
+| Mode | Purpose | Requested output | `max_new_tokens` |
+|:---|:---|:---|:---:|
+| `full_analysis` | Complete scene breakdown | SCENE CONTEXT, OBJECT DETECTION, HAZARD ASSESSMENT (ranked, with severity), DRIVING RECOMMENDATION | 512 |
+| `hazard_only` | The single most critical hazard | HAZARD / LOCATION / SEVERITY / ACTION lines, or HAZARD: NONE + ACTION: PROCEED | 256 |
+| `depth_aware` | Hazards ranked by distance, read from the overlay | PROXIMITY-RANKED HAZARDS, PRIMARY THREAT, SAFE-DISTANCE ASSESSMENT (YES / NO / UNCERTAIN) | 512 |
+| `object_count` | Exhaustive enumeration | Numbered list, TOTALS per class, SCENE DENSITY | 768 |
+
+**Decoding and format check.** Decoding is greedy (`do_sample=False`). Each answer is checked against the
+structure its mode asks for (`check_format`). If the check fails, the model gets one retry with sampling at
+temperature 0.1 and a fixed seed; the answer that passes is kept, and if neither passes the first answer is kept.
+
+**Depth overlay.** LiDAR points in front of the camera are projected with P2 × R0_rect × Tr_velo_to_cam. Each
+point's range from the LiDAR, d = √(x² + y² + z²), sets its colour: blue for 0-10 m, green for 10-25 m, red for
+25-50 m. Points beyond 50 m are dropped. The overlay is drawn at the camera's own resolution, with no title or
+colour bar, so the model sees only the scene and the points.
 
 ---
 
@@ -205,7 +226,7 @@ Transforming a general-purpose VLM into an ADAS perception system through prompt
 | **LLaVA-1.6-Mistral-7B** (4-bit) | 5-6 GB | Moderate | High | **Default.** Open access, no login |
 | PaliGemma-3B (4-bit) | 3-4 GB | Fast | Good | GATED, requires HuggingFace login |
 
-> **Note on the `--model` flag:** the CLI value `llava-1.5-7b` loads LLaVA v1.6-Mistral-7B (the value is a stable identifier kept for backward compatibility).
+> **Note on the `--model` flag:** the default, `llava-1.6-mistral-7b`, loads LLaVA v1.6-Mistral-7B. The older value `llava-1.5-7b` loads the same model and is kept so that existing commands keep working.
 >
 > **PaliGemma is a gated model.** To use it, accept the license at
 > [huggingface.co/google/paligemma-3b-mix-448](https://huggingface.co/google/paligemma-3b-mix-448),
@@ -222,6 +243,39 @@ python run_demo.py --model paligemma-3b --num_scenes 5
 
 ---
 
+## Reproducing the Chapter 8 evaluation
+
+Every number in Chapter 8 of the thesis comes from this procedure, on KITTI training frames 000000 to 000019.
+The easiest way is the Colab notebook [`notebooks/ch8_evaluation.ipynb`](notebooks/ch8_evaluation.ipynb). From a
+shell with a GPU and the data in place:
+
+```bash
+python evaluate_ch8.py run   --env colab   # 20 frames x 5 conditions; answers saved to outputs/eval/raw_outputs.jsonl
+python evaluate_ch8.py sheet --env colab   # SOC counts (soc.json) + judging_sheet.csv + judging.html
+python evaluate_ch8.py score               # counts from the filled judging sheet (scores.json)
+```
+
+| Condition | Prompt mode | Input |
+|:---|:---|:---|
+| `full_analysis_rgb` | Full Analysis | camera image |
+| `hazard_only_rgb` | Hazard-Only | camera image |
+| `object_count_rgb` | Object Count | camera image |
+| `depth_aware_overlay` | Depth-Aware | camera image with the depth overlay |
+| `depth_aware_rgb` | Depth-Aware | camera image, no overlay (control) |
+
+- **SOC (Structured Output Compliance)** is counted by the code: answers that pass `check_format`, per condition.
+- **HIA (Hazard Identification Accuracy)** and **proximity-correct ranking** are judged by a person on the
+  judging sheet, using the KITTI labels (class, distance, side) and the images. The rules are in
+  `JUDGING_RULES` in [`src/evaluation.py`](src/evaluation.py) and are printed by the `sheet` step.
+- **DAG (Depth-Awareness Gain)** compares proximity-correct ranking between `depth_aware_overlay` and
+  `full_analysis_rgb`, frame by frame. The control `depth_aware_rgb` uses the same prompt without the overlay,
+  so the overlay's own effect is `depth_aware_overlay` against `depth_aware_rgb`.
+
+The run is resumable: finished answers are skipped if it is started again. `run_info.json` records the model,
+library versions, GPU and decoding settings.
+
+---
+
 ## CI/CD Pipeline
 
 Every commit to `main` triggers a fully containerized pipeline that lints, tests, builds, and publishes a Docker image, with sub-3-second webhook latency and no manual intervention.
@@ -231,7 +285,7 @@ Every commit to `main` triggers a fully containerized pipeline that lints, tests
 ADAS perception code is safety-critical. A regression in calibration math, a broken LiDAR projection, or an untested change to the VLM prompt can degrade real-world driving decisions. This pipeline enforces a quality gate on every push:
 
 - **Reproducibility.** Every test runs in an isolated Docker container, identical across machines, so "works on my laptop" never reaches production.
-- **Regression catching.** 11 unit tests cover calibration math, LiDAR projection, prompt structure, and model loading interfaces. A broken commit gets rejected before merge.
+- **Regression catching.** Unit tests cover calibration math, LiDAR projection, the depth overlay, prompts and format checks, and the evaluation scoring. A broken commit gets rejected before merge.
 - **Auditable history.** Every build is traceable to a Git commit, a Docker image digest, and a JUnit test report. This is important for any safety-critical software lifecycle (ISO 26262 / ASPICE alignment).
 - **Fast feedback.** Webhook triggers mean developers see lint and test failures within minutes, not hours.
 
@@ -253,7 +307,7 @@ ADAS perception code is safety-critical. A regression in calibration math, a bro
    ┌─────────┐  ┌──────────────┐  ┌───────────┐  ┌────────────┐  ┌──────────────┐  ┌────────────┐
    │Checkout │─►│ Build Test   │─►│   Lint    │─►│   Unit     │─►│  Build App   │─►│   Push to  │
    │  SCM    │  │   Image      │  │ (flake8)  │  │   Tests    │  │    Image     │  │  Registry  │
-   │  (1s)   │  │  (30s cached)│  │   (1s)    │  │ (11 tests) │  │ (production) │  │ (Docker Hub)│
+   │  (1s)   │  │  (30s cached)│  │   (1s)    │  │ (pytest)   │  │ (production) │  │ (Docker Hub)│
    └─────────┘  └──────────────┘  └───────────┘  └────────────┘  └──────────────┘  └────────────┘
                                          │
                                          ▼
@@ -278,7 +332,7 @@ ADAS perception code is safety-critical. A regression in calibration math, a bro
 
 <div align="center">
 
-#### Test Results, 11/11 Passing in 2.4 seconds
+#### Test Results, Build #10: 11/11 Passing in 2.4 seconds
 
 <img src="jenkins%20all%20test%20pass.jpg" alt="Jenkins All 11 Tests Passing" width="950"/>
 
@@ -303,21 +357,23 @@ ADAS perception code is safety-critical. A regression in calibration math, a bro
 | **Checkout SCM** | Pulls exact commit from GitHub | Reproducibility. Every build is traceable to a single SHA |
 | **Build Test Image** | Builds Python + PyTorch + CUDA test environment | Ensures the fusion stack installs cleanly from `requirements.txt` on every commit |
 | **Lint (flake8)** | Static analysis of all `src/` code | Catches syntax errors, unused variables, and style violations before they hit production |
-| **Unit Tests (pytest)** | Runs 11 tests covering core fusion logic | Validates KITTI calibration math, point-cloud projection, prompt templates, and model interfaces |
+| **Unit Tests (pytest)** | Runs the GPU-free unit tests | Validates KITTI calibration math, point-cloud projection, the depth overlay, prompts and format checks, the retry logic (with a stand-in model), and the evaluation scoring |
 | **Build App Image** | Builds the production GPU runtime image | Verifies the deployable container builds end-to-end on every commit |
 | **Push to Registry** | Tags and publishes to Docker Hub | Every green commit produces a runnable, versioned artifact (`tammisetti/vlm-adas-app:{N}`) |
 
 ### Test Coverage Breakdown
 
 ```
-tests/test_model_loader.py           ── 2 tests   ── Model config + invalid model handling
-tests/test_scene_analyzer.py         ── 4 tests   ── Prompt structure, completeness, sections
-tests/test_visualization.py          ── 5 tests   ── LiDAR projection, calibration shapes, frustum culling
-                                      ────────
-                                       11 passing  ── 2.4 seconds total
+tests/test_model_loader.py     ── model names, old alias, invalid names
+tests/test_scene_analyzer.py   ── preamble, prompt modes, output lengths, format checks
+tests/test_inference_mock.py   ── greedy first try and the single retry, with a stand-in model
+tests/test_visualization.py    ── calibration, projection, depth zones, overlay, BEV axes
+tests/test_evaluation.py       ── KITTI labels, answer parsing, SOC counts, scoring of the judging sheet
 ```
 
-The tests deliberately cover the non-ML logic that is most likely to silently break under refactoring: calibration matrix shapes, point-cloud filtering, and prompt structure. The VLM itself is treated as a black-box dependency.
+The screenshots above are from build #10, when the suite had 11 tests. The tests cover the non-ML logic that is
+most likely to break silently: calibration, point filtering, prompts and the scoring code. They do not run the
+VLM itself, so they say nothing about the quality of its answers; that is what the Chapter 8 evaluation is for.
 
 ### Tech Stack, CI/CD Layer
 
@@ -374,7 +430,7 @@ A few decisions that may matter:
 | Component | Detail |
 |:---|:---|
 | **LiDAR Projection** | 3D to 2D via P2 × R0_rect × Tr_velo_to_cam |
-| **Depth Encoding** | Jet colormap: blue (0-10m), green (10-25m), red (25-50m) |
+| **Depth Encoding** | Three colours by range from the LiDAR: blue (0-10 m), green (10-25 m), red (25-50 m); points beyond 50 m dropped |
 | **BEV Resolution** | 40m × 40m at 0.1m per pixel |
 | **Quantization** | 4-bit NF4 (14GB model to 5GB VRAM) |
 | **Dataset** | KITTI: RGB 1242×375, Velodyne 64-beam, about 120K pts/frame |
