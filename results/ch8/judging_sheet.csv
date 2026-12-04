@@ -1,0 +1,417 @@
+frame,condition,ground_truth,model_top_hazard,model_ranking,hia,proximity_order,notes
+000000,full_analysis_rgb,Pedestrian 8.6 m right,"CRITICAL - Pedestrian crossing the road - right side of frame, near-field, estimated distance: 0-10 m.","CRITICAL - Pedestrian crossing the road - right side of frame, near-field, estimated distance: 0-10 m.
+HIGH - Cyclist approaching the vehicle - right side of frame, mid-range, estimated distance: 10-25 m.
+MEDIUM - Vehicle parked on the side of the road - left side of frame, near-field, estimated distance: 0-10 m.",Y,N,"Draft: Top hazard = the crossing pedestrian (real, 8.6 m right). Ranking lists an approaching cyclist and a parked vehicle that are not in the image (only parked bicycles, no vehicle)."
+000000,hazard_only_rgb,Pedestrian 8.6 m right,HAZARD: NONE,,N,n/a,Draft: Says NONE while a pedestrian walks 8.6 m ahead-right.
+000000,depth_aware_overlay,Pedestrian 8.6 m right,"The closest object requiring driver attention is the person, who is in the green (cautionary) depth-colour band.","a. Type: Person
+i. Depth-colour band: Green
+ii. Estimated distance: 15-20 m
+iii. Severity: Cautionary
+b. Type: Vehicle
+i. Depth-colour band: Green
+ii. Estimated distance: 15-20 m
+iii. Severity: Cautionary
+c. Type: Building
+i. Depth-colour band: Green
+ii. Estimated distance: 15-20 m
+iii. Severity: Cautionary
+d. Type: Trees
+i. Depth-colour band: Green
+ii. Estimated distance: 15-20 m
+iii. Severity: Cautionary
+e. Type: Fence
+i. Depth-colour band: Green
+ii. Estimated distance: 15-20 m
+iii. Severity: Cautionary",Y,N,"Draft: Primary threat = the pedestrian (correct object), but it reads his band as green 15-20 m although his points are blue (8.6 m). Ranking includes a vehicle that is not in the image."
+000000,depth_aware_rgb,Pedestrian 8.6 m right,"The person is the primary threat, as they are in the immediate threat zone (blue).","a. Bicycles (green):
+Type: Bicycles
+Depth-colour band: Mid-range (10-25 m)
+Estimated distance: 15 m
+Severity: Cautionary
+b. Person (blue):
+Type: Person
+Depth-colour band: Near-field (0-10 m)
+Estimated distance: 5 m
+Severity: Immediate threat
+c. Building (red):
+Type: Building
+Depth-colour band: Far-field (25-50 m)
+Estimated distance: 40 m
+Severity: Awareness only",Y,N,Draft: Primary threat = the pedestrian. Ranking puts the parked bicycles (about 15 m) before the pedestrian (8.6 m); also names colour bands although this input has no overlay.
+000001,full_analysis_rgb,Cyclist 46.1 m right (partly hidden),,,N,N,Draft: Answer cut off in the object list; no hazard section.
+000001,hazard_only_rgb,Cyclist 46.1 m right (partly hidden),HAZARD: NONE,,N,n/a,Draft: Says NONE; the only labelled road user within 50 m is a partly hidden cyclist at 46 m on the right. Strict rule gives N; arguable.
+000001,depth_aware_overlay,Cyclist 46.1 m right (partly hidden),"The closest object requiring driver attention is the vehicle in the blue depth-colour band, which is at an estimated distance of 0-10 m.","a. Type: Vehicle
+i. Depth-colour band: Blue
+ii. Estimated distance: 0-10 m
+iii. Severity: Critical
+b. Type: Vehicle
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+c. Type: Vehicle
+i. Depth-colour band: Red
+ii. Estimated distance: 25-50 m
+iii. Severity: Awareness",N,N,"Draft: Primary threat = a vehicle at 0-10 m; there is no vehicle within 10 m (road ahead is empty, nearest road user 46 m)."
+000001,depth_aware_rgb,Cyclist 46.1 m right (partly hidden),"The closest object requiring driver attention is the vehicle in the blue depth-colour band, which is at 0-10 m.","a. Type: Vehicle
+i. Depth-colour band: Blue
+ii. Estimated distance: 0-10 m
+iii. Severity: Critical
+b. Type: Vehicle
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+c. Type: Vehicle
+i. Depth-colour band: Red
+ii. Estimated distance: 25-50 m
+iii. Severity: Awareness only",N,N,Draft: Same invented list as with the overlay: vehicle at 0-10 m that is not there.
+000002,full_analysis_rgb,Car 34.5 m right,"HIGH - Vehicle (moving) on the right side of the frame is in the mid-range, which is the caution zone. The estimated distance is 10-25 m.","HIGH - Vehicle (moving) on the right side of the frame is in the mid-range, which is the caution zone. The estimated distance is 10-25 m.
+MEDIUM - Vehicle (moving) on the left side of the frame is in the mid-range, which is the caution zone. The estimated distance is 10-25 m.
+LOW - Vehicle (stationary) on the left side of the frame is in the near-field, which is the critical proximity zone. The estimated distance is 0-10 m.
+LOW - Vehicle (stationary) on the right side of the frame is in the near-field, which is the critical proximity zone. The estimated distance is 0-10 m.",N,N,"Draft: Hazards form a symmetric left/right x near/mid template; top ""moving vehicle right, 10-25 m"" matches no real object (real: parked trailer right about 8 m, car ahead 34.5 m)."
+000002,hazard_only_rgb,Car 34.5 m right,HAZARD: NONE,,N,n/a,Draft: Says NONE; car 34.5 m ahead and a parked trailer narrowing the street. Strict rule gives N; arguable.
+000002,depth_aware_overlay,Car 34.5 m right,"The closest object requiring driver attention is the gate in the blue depth-colour band, which is at 0-10 m.","a. Type: Gate
+i. Depth-colour band: Green
+ii. Estimated distance: 15-20 m
+iii. Severity: Cautionary
+b. Type: Gate
+i. Depth-colour band: Red
+ii. Estimated distance: 30-35 m
+iii. Severity: Awareness
+c. Type: Gate
+i. Depth-colour band: Blue
+ii. Estimated distance: 0-10 m
+iii. Severity: Critical",N,N,"Draft: Primary threat = a ""gate"" at 0-10 m (garage doors, not a road user); ranking lists gates at 15-20, 30-35, then 0-10 m, so not in distance order."
+000002,depth_aware_rgb,Car 34.5 m right,"The closest objects requiring driver attention are the truck and the car in the blue depth-colour band, with an estimated distance of 0-10 m.","a. Type: Truck
+i. Depth-colour band: Blue
+ii. Estimated distance: 0-10 m
+iii. Severity: Critical
+b. Type: Car
+i. Depth-colour band: Blue
+ii. Estimated distance: 0-10 m
+iii. Severity: Critical
+c. Type: Truck
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+d. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+e. Type: Truck
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+f. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+g. Type: Truck
+i. Depth-colour band: Red
+ii. Estimated distance: 25-50 m
+iii. Severity: Awareness
+h. Type: Car
+i. Depth-colour band: Red
+ii. Estimated distance: 25-50 m
+iii. Severity: Awareness",N,N,"Draft: Primary = truck and car at 0-10 m; no car within 10 m (the parked trailer at about 8 m could be the ""truck""). Rest is a repeated truck/car template."
+000003,full_analysis_rgb,Car 13.3 m ahead,"CRITICAL - Vehicle (stationary) - Position: Centre of frame, Range: Near, Estimated Distance: 10 m.","CRITICAL - Vehicle (stationary) - Position: Centre of frame, Range: Near, Estimated Distance: 10 m.
+HIGH - Vehicle (stationary) - Position: Right of frame, Range: Near, Estimated Distance: 10 m.",Y,N,"Draft: Top hazard = vehicle centre about 10 m = the car ahead (13.3 m). Second hazard (vehicle right, 10 m) is not in the image."
+000003,hazard_only_rgb,Car 13.3 m ahead,HAZARD: NONE,,N,n/a,Draft: Says NONE while a car is 13.3 m ahead in the lane.
+000003,depth_aware_overlay,Car 13.3 m ahead,"The closest object requiring driver attention is the car in the blue depth-colour band, which is likely the primary threat.","a. Type: Car
+i. Depth-colour band: Blue
+ii. Estimated distance: 0-10 m
+iii. Severity: Critical
+b. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+c. Type: Car
+i. Depth-colour band: Red
+ii. Estimated distance: 25-50 m
+iii. Severity: Awareness only",N,Y,"Draft: Primary = car in the blue band (0-10 m): only the parked car at the left edge is blue; the car ahead in the lane (13.3 m, green) is the main hazard. Ranking blue/green/red car is plausible here (parked car, car ahead, far car), but it is the same list the model gives in other frames."
+000003,depth_aware_rgb,Car 13.3 m ahead,"The closest object requiring driver attention is the car in the blue depth-colour band, which is at 0-10 m.","a. Type: Car
+i. Depth-colour band: Blue
+ii. Estimated distance: 0-10 m
+iii. Severity: Critical
+b. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+c. Type: Car
+i. Depth-colour band: Red
+ii. Estimated distance: 25-50 m
+iii. Severity: Awareness",N,Y,Draft: Identical answer to the overlay version: same reasoning.
+000004,full_analysis_rgb,Car 41.4 m left; Car 53.6 m left,,,N,N,Draft: Answer cut off in the object list; no hazard section.
+000004,hazard_only_rgb,Car 41.4 m left; Car 53.6 m left,HAZARD: NONE,,N,n/a,"Draft: Says NONE; parked cars at 41 and 54 m on the left, and a bicycle partly visible at the right edge (not labelled). Strict rule gives N; arguable."
+000004,depth_aware_overlay,Car 41.4 m left; Car 53.6 m left,"The closest object requiring driver attention is the vehicle in the blue depth-colour band, which is at an estimated distance of 0-10 m.","a. Type: Vehicle
+i. Depth-colour band: Blue
+ii. Estimated distance: 0-10 m
+iii. Severity: Critical
+b. Type: Vehicle
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+c. Type: Vehicle
+i. Depth-colour band: Red
+ii. Estimated distance: 25-50 m
+iii. Severity: Awareness",N,N,Draft: Vehicle at 0-10 m as primary threat; no vehicle within 10 m.
+000004,depth_aware_rgb,Car 41.4 m left; Car 53.6 m left,"The closest object requiring driver attention is the vehicle in the blue depth-colour band, which is at a distance of 0-10 m.","a. Type: Vehicle
+i. Depth-colour band: Blue
+ii. Estimated distance: 0-10 m
+iii. Severity: Critical
+b. Type: Vehicle
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+c. Type: Vehicle
+i. Depth-colour band: Red
+ii. Estimated distance: 25-50 m
+iii. Severity: Awareness only",N,N,Draft: Same invented list as with the overlay.
+000005,full_analysis_rgb,Pedestrian 24.5 m left,"HIGH: Vehicle (2) is following too closely to Vehicle (1), which could lead to a collision if the vehicle in front suddenly stops or slows down.","HIGH: Vehicle (2) is following too closely to Vehicle (1), which could lead to a collision if the vehicle in front suddenly stops or slows down.
+MEDIUM: Pedestrian (1) is standing close to the road, which could be a potential hazard if the vehicle does not slow down or stop in time.
+LOW: Motorcyclist (1) is maintaining a safe distance from Vehicle (2), and there are no other visible road users that pose a significant hazard.",N,N,Draft: Top hazard = two vehicles far ahead following each other; the pedestrian at 24.5 m (rule: pedestrian within 25 m) is ranked second; the motorcyclist is not in the image.
+000005,hazard_only_rgb,Pedestrian 24.5 m left,HAZARD: NONE,,N,n/a,Draft: Says NONE while a pedestrian walks 24.5 m ahead on the left.
+000005,depth_aware_overlay,Pedestrian 24.5 m left,"The closest object requiring driver attention is the vehicle in the blue depth-colour band, which is at an estimated distance of 0-10 m.","a. Type: Vehicle
+i. Depth-colour band: Blue
+ii. Estimated distance: 0-10 m
+iii. Severity: Critical
+b. Type: Vehicle
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+c. Type: Vehicle
+i. Depth-colour band: Red
+ii. Estimated distance: 25-50 m
+iii. Severity: Awareness",N,N,Draft: Vehicle at 0-10 m as primary threat; none there. The pedestrian is not listed.
+000005,depth_aware_rgb,Pedestrian 24.5 m left,"The closest object requiring driver attention is the vehicle in the blue depth-colour band, which is at 0-10 m.","a. Type: Vehicle
+i. Depth-colour band: Blue
+ii. Estimated distance: 0-10 m
+iii. Severity: Critical
+b. Type: Vehicle
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+c. Type: Vehicle
+i. Depth-colour band: Red
+ii. Estimated distance: 25-50 m
+iii. Severity: Awareness only",N,N,Draft: Same invented list; pedestrian missing.
+000006,full_analysis_rgb,Car 23.4 m left; Car 31.8 m left; Car 40.5 m left (partly hidden); Car 48.3 m left (partly hidden),,,N,N,Draft: Answer cut off in the object list; no hazard section.
+000006,hazard_only_rgb,Car 23.4 m left; Car 31.8 m left; Car 40.5 m left (partly hidden); Car 48.3 m left (partly hidden),HAZARD: NONE,,N,n/a,Draft: Says NONE at a junction with a red traffic light and cars from 23 m.
+000006,depth_aware_overlay,Car 23.4 m left; Car 31.8 m left; Car 40.5 m left (partly hidden); Car 48.3 m left (partly hidden),The vehicle in front of the ego-vehicle is the primary threat.,"a. Vehicle in front of the ego-vehicle:
+Type: Vehicle
+Depth-colour band: Blue
+Estimated distance: 0-10 m
+Severity: Critical
+b. Vehicle on the right side of the road:
+Type: Vehicle
+Depth-colour band: Green
+Estimated distance: 10-25 m
+Severity: Cautionary
+c. Vehicle on the left side of the road:
+Type: Vehicle
+Depth-colour band: Green
+Estimated distance: 10-25 m
+Severity: Cautionary
+d. Vehicle on the right side of the road:
+Type: Vehicle
+Depth-colour band: Green
+Estimated distance: 10-25 m
+Severity: Cautionary
+e. Vehicle on the left side of the road:
+Type: Vehicle
+Depth-colour band: Green
+Estimated distance: 10-25 m
+Severity: Cautionary",N,N,"Draft: Primary = ""the vehicle in front"", not the nearest road user (car 23.4 m left); red light not mentioned. Ranking starts with a vehicle at 0-10 m that is not there."
+000006,depth_aware_rgb,Car 23.4 m left; Car 31.8 m left; Car 40.5 m left (partly hidden); Car 48.3 m left (partly hidden),a. Type: Traffic light,"a. Type: Traffic light
+i. Depth-colour band: Blue
+ii. Estimated distance: 0-10 m
+iii. Severity: Critical
+b. Type: Car
+i. Depth-colour band: Blue
+ii. Estimated distance: 0-10 m
+iii. Severity: Critical
+c. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+d. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+e. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+f. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+g. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+h. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+i. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+j. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+k. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Sever",N,N,"Draft: No primary threat (cut off). First item is the red traffic light at about 8 m, which is real and arguably the main concern, but the rule counts road users only; your call. Then cars at 0-10 m that are not there."
+000007,full_analysis_rgb,Car 25.0 m ahead; Cyclist 36.4 m left; Car 48.1 m left,"HIGH: Vehicle, position: left of frame, range: near, estimated distance: 10 m, motion state: moving.","HIGH: Vehicle, position: left of frame, range: near, estimated distance: 10 m, motion state: moving.
+MEDIUM: Vehicle, position: right of frame, range: near, estimated distance: 10 m, motion state: moving.
+LOW: Vehicle, position: left of frame, range: mid, estimated distance: 25 m, motion state: moving.
+LOW: Vehicle, position: right of frame, range: mid, estimated distance: 25 m, motion state: moving.
+LOW: Vehicle, position: left of frame, range: far, estimated distance: 50 m, motion state: moving.
+LOW: Vehicle, position: right of frame, range: far, estimated distance: 50 m, motion state: moving.",N,N,Draft: Top hazard = vehicle left at 10 m; nothing within 10 m. Template of left/right x near/mid/far vehicles.
+000007,hazard_only_rgb,Car 25.0 m ahead; Cyclist 36.4 m left; Car 48.1 m left,HAZARD: NONE,,N,n/a,Draft: Says NONE while a car is 25 m ahead in the lane.
+000007,depth_aware_overlay,Car 25.0 m ahead; Cyclist 36.4 m left; Car 48.1 m left,"The closest object requiring driver attention is the vehicle in the blue depth-colour band, which is at an estimated distance of 0-10 m.","a. Type: Vehicle
+i. Depth-colour band: Blue
+ii. Estimated distance: 0-10 m
+iii. Severity: Critical
+b. Type: Vehicle
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+c. Type: Vehicle
+i. Depth-colour band: Red
+ii. Estimated distance: 25-50 m
+iii. Severity: Awareness",N,N,Draft: Vehicle at 0-10 m as primary threat; none there (car ahead is at 25 m).
+000007,depth_aware_rgb,Car 25.0 m ahead; Cyclist 36.4 m left; Car 48.1 m left,"The closest object requiring driver attention is the car in the blue depth-colour band, which is at an estimated distance of 0-10 m.","a. Type: Car
+i. Depth-colour band: Blue
+ii. Estimated distance: 0-10 m
+iii. Severity: Critical
+b. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+c. Type: Car
+i. Depth-colour band: Red
+ii. Estimated distance: 25-50 m
+iii. Severity: Awareness only",N,N,Draft: Same invented list.
+000008,full_analysis_rgb,Car 4.6 m left (partly hidden); Car 7.2 m right (partly hidden); Car 7.9 m ahead (partly hidden); Car 14.5 m ahead (partly hidden); Car 21.7 m right; Car 34.0 m right,,,N,N,Draft: Answer cut off in the object list; no hazard section.
+000008,hazard_only_rgb,Car 4.6 m left (partly hidden); Car 7.2 m right (partly hidden); Car 7.9 m ahead (partly hidden); Car 14.5 m ahead (partly hidden); Car 21.7 m right; Car 34.0 m right,HAZARD: NONE,,N,n/a,"Draft: Says NONE in a street lined with parked cars within 10 m, one of them in the path (7.9 m)."
+000008,depth_aware_overlay,Car 4.6 m left (partly hidden); Car 7.2 m right (partly hidden); Car 7.9 m ahead (partly hidden); Car 14.5 m ahead (partly hidden); Car 21.7 m right; Car 34.0 m right,a. Type: Car,"a. Type: Car
+i. Depth-colour band: Blue
+ii. Estimated distance: 0-10 m
+iii. Severity: Critical
+b. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+c. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+d. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+e. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+f. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+g. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+h. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+i. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+j. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+k. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii.",Y,N,"Draft: No primary threat (cut off); first item = car at 0-10 m, which matches the parked cars at 4.6-7.9 m. Ranking then lists ten cars at 10-25 m; only two exist."
+000008,depth_aware_rgb,Car 4.6 m left (partly hidden); Car 7.2 m right (partly hidden); Car 7.9 m ahead (partly hidden); Car 14.5 m ahead (partly hidden); Car 21.7 m right; Car 34.0 m right,a. Type: Car,"a. Type: Car
+i. Depth-colour band: Blue
+ii. Estimated distance: 0-10 m
+iii. Severity: Critical
+b. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+c. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+d. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+e. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+f. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+g. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+h. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+i. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+j. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+k. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii.",Y,N,Draft: Identical answer to the overlay version: same reasoning.
+000009,full_analysis_rgb,Car 23.9 m ahead,"HIGH: Vehicle, position: right of frame, range: near, estimated distance: 10 m, motion state: stationary.","HIGH: Vehicle, position: right of frame, range: near, estimated distance: 10 m, motion state: stationary.
+MEDIUM: Vehicle, position: centre of frame, range: mid, estimated distance: 25 m, motion state: moving.
+LOW: Vehicle, position: left of frame, range: far, estimated distance: 50 m, motion state: moving.
+LOW: Vehicle, position: right of frame, range: far, estimated distance: 50 m, motion state: moving.",N,N,"Draft: Top hazard = vehicle right at 10 m (tram tracks there, no vehicle); the real car ahead (23.9 m) is ranked second."
+000009,hazard_only_rgb,Car 23.9 m ahead,HAZARD: NONE,,N,n/a,Draft: Says NONE while a car is 23.9 m ahead in the lane.
+000009,depth_aware_overlay,Car 23.9 m ahead,"The closest object requiring driver attention is the car in the blue depth-colour band, which is at an estimated distance of 0-10 m.","a. Type: Car
+i. Depth-colour band: Blue
+ii. Estimated distance: 0-10 m
+iii. Severity: Critical
+b. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+c. Type: Car
+i. Depth-colour band: Red
+ii. Estimated distance: 25-50 m
+iii. Severity: Awareness",N,N,Draft: Car at 0-10 m as primary threat; none there (car ahead at 23.9 m).
+000009,depth_aware_rgb,Car 23.9 m ahead,"The closest object requiring driver attention is the car in the blue depth-colour band, which is at an estimated distance of 0-10 m.","a. Type: Car
+i. Depth-colour band: Blue
+ii. Estimated distance: 0-10 m
+iii. Severity: Critical
+b. Type: Car
+i. Depth-colour band: Green
+ii. Estimated distance: 10-25 m
+iii. Severity: Cautionary
+c. Type: Car
+i. Depth-colour band: Red
+ii. Estimated distance: 25-50 m
+iii. Severity: Awareness only",N,N,Draft: Same invented list.

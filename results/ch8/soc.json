@@ -1,0 +1,32 @@
+{
+ "full_analysis_rgb": {
+  "n": 10,
+  "valid": 5,
+  "valid_first_try": 5,
+  "retried": 5
+ },
+ "hazard_only_rgb": {
+  "n": 10,
+  "valid": 10,
+  "valid_first_try": 10,
+  "retried": 0
+ },
+ "object_count_rgb": {
+  "n": 10,
+  "valid": 0,
+  "valid_first_try": 0,
+  "retried": 10
+ },
+ "depth_aware_overlay": {
+  "n": 10,
+  "valid": 1,
+  "valid_first_try": 0,
+  "retried": 10
+ },
+ "depth_aware_rgb": {
+  "n": 10,
+  "valid": 1,
+  "valid_first_try": 1,
+  "retried": 9
+ }
+}
